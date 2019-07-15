@@ -20,7 +20,7 @@ The above pipeline can be achieved with little, but powerfull code:
 > SYNC-Chain
 ```go
 func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
-     flow.Apply("func1").Apply("func2").
+     flow.SyncNode().Apply("func1").Apply("func2").
 	  Modify(func(data []byte) ([]byte, error) {
 	  	// Do something
 		return data, nil

@@ -33,15 +33,15 @@ func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
 func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
 
      dag := flow.Dag()
-     dag.AddFunction("n1", "func1")
-     dag.AddFunction("n2", "func2").
+     dag.Node("n1").Apply("func1")
+     dag.Node("n2").Apply("func2").
         Modify(func(data []byte) ([]byte, error) {
 	        // Do something
                	return data
         }).
-     dag.Callback("n3","storage.io/bucket?id=3345612358265349126&file=result.dat")
-     dag.AddEdge("n1", "n2")
-     dag.AddEdge("n2", "n3")
+     dag.Node("n3").callback("storage.io/bucket?id=3345612358265349126&file=result.dat")
+     dag.Edge("n1", "n2")
+     dag.Edge("n2", "n3")
      flow.OnFailure(func(err error) {
               // failure handler
         }).
@@ -57,24 +57,23 @@ func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
 func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
 
      dag := flow.Dag()
-     dag.AddModifier("n1", func(data []byte) ([]byte, error) {
+     dag.Node("n1").Modify(func(data []byte) ([]byte, error) {
      		// do something
 		return data, nil
      })
-     dag.AddFunction("n2", "func1")
-     dag.AddFunction("n3", "func2").Modify("n4", func(data []byte) ([]byte, error) {
+     dag.Node("n2").Apply("func1")
+     dag.Node("n3").Apply("func2").Modify(func(data []byte) ([]byte, error) {
      		// do something
 		return data, nil
      })
-     dag.AddCallback("n4", "storage.io/bucket?id=3345612358265349126&file=result")
-     dag.AddEdge("n1", "n2")
-     dag.AddEdge("n1", "n3")
-     dag.AddEdge("n2", "n4")
-     dag.AddEdge("n3", "n4")
+     dag.Node("n4").Callback("n4", "storage.io/bucket?id=3345612358265349126&file=result")
+     dag.Edge("n1", "n2")
+     dag.Edge("n1", "n3")
+     dag.Edge("n2", "n4")
+     dag.Edge("n3", "n4")
 
      return nil
 }
 ```
 > Dynamic Branching   
 Check example dag: https://github.com/s8sg/branching-in-faas-flow
-

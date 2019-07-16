@@ -17,7 +17,7 @@ By supplying a number of pipeline operators, complex composition can be achieved
 
 
 The above pipeline can be achieved with little, but powerfull code:
-> SYNC-Chain
+> Sync Chain
 ```go
 func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
      flow.SyncNode().Apply("func1").Apply("func2").
@@ -28,7 +28,7 @@ func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
      return nil
 }
 ```
-> AYNC-Chain   
+> Async Chain   
 ```go
 func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
 
@@ -52,7 +52,7 @@ func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
      return nil
 }
 ```
-> DAG-Call and Parallel
+> Parallel Branching
 ```go
 func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
 
@@ -76,4 +76,45 @@ func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
 }
 ```
 > Dynamic Branching   
-Check example dag: https://github.com/s8sg/branching-in-faas-flow
+```go
+func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
+     dag := flow.Dag()
+     dag.Node("n1").Modify(func(data []byte) ([]byte, error) {
+                return data, nil
+     })
+     conditionalDags := dag.ConditionalBranch("C",
+                []string{"c1", "c2"},
+                func(response []byte) []string {
+                        // for each returned condition a seperate branch will execute
+                        // this function executes in the runtime of condition C
+                        return []string{"c1", "c2"}
+                },
+     )
+     conditionalDags["c2"].Node("n1").Apply("func").Modify(func(data []byte) ([]byte, error) {
+                return data, nil
+     })
+     foreachDag := conditionalDags["c1"].ForEachBranch("F",
+                func(data []byte) map[string][]byte {
+                        // for each returned key in the hashmap a new branch will be executed
+                        // this function executes in the runtime of foreach F
+                        return map[string][]byte{ "f1": data, "f2": data }
+                },
+     )
+     foreachDag.Node("n1").Modify(func(data []byte) ([]byte, error) {
+                return data, nil
+     })
+     dag.Node("n2").Callback("storage.io/bucket?id=3345612358265349126&file=result")
+     dag.Edge("n1", "C")
+     dag.Edge("C", "n2")
+}
+
+func DefineStateStore() (faasflow.StateStore, error) {
+        consulss, err := consulStateStore.GetConsulStateStore()
+        return consulss, err
+}
+
+func DefineDataStore() (faasflow.DataStore, error) {
+        miniods, err := minioDataStore.InitFromEnv()
+        return miniods, err
+}
+```

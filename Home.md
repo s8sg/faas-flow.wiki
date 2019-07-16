@@ -66,7 +66,7 @@ func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
      		// do something
 		return data, nil
      })
-     dag.Node("n4").Callback("n4", "storage.io/bucket?id=3345612358265349126&file=result")
+     dag.Node("n4").Callback("storage.io/bucket?id=3345612358265349126&file=result")
      dag.Edge("n1", "n2")
      dag.Edge("n1", "n3")
      dag.Edge("n2", "n4")

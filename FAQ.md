@@ -34,7 +34,7 @@ import (
     faasflow "github.com/s8sg/faas-flow"
 )
 func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
-     flow.Modify(func(data []byte) ([]byte, error) {
+     flow.SyncNode().Modify(func(data []byte) ([]byte, error) {
 			data = []byte("you said " + string(data))
 			return data, nil
 		})

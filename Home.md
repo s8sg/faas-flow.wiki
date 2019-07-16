@@ -6,7 +6,7 @@ faas-flow allows you to realize OpenFaaS function composition with ease. By defi
 import faasflow "github.com/s8sg/faas-flow"
 
 func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
-  flow.Apply("Func1").Apply("Func2")
+  flow.SyncNode().Apply("Func1").Apply("Func2")
 }
 ```
 After building and deploying, it will give you a function that orchestrates calling `Func2` with the output of `Func1`

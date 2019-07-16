@@ -107,14 +107,4 @@ func Define(flow *faasflow.Workflow, context *faasflow.Context) (err error) {
      dag.Edge("n1", "C")
      dag.Edge("C", "n2")
 }
-
-func DefineStateStore() (faasflow.StateStore, error) {
-        consulss, err := consulStateStore.GetConsulStateStore()
-        return consulss, err
-}
-
-func DefineDataStore() (faasflow.DataStore, error) {
-        miniods, err := minioDataStore.InitFromEnv()
-        return miniods, err
-}
 ```
